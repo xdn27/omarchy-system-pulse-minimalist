@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "xdn27.system-pulse",
+  "name": "System Pulse",
+  "version": "1.0.0",
+  "author": "xdn27",
+  "description": "CPU, per-core, memory, GPU and temperature at a glance in the bar",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "System Pulse",
+    "description": "CPU, per-core, memory, GPU and temperature at a glance in the bar",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

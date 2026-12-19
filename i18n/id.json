@@ -1,0 +1,16 @@
+{
+  "title": "System Pulse",
+  "waiting": "Menunggu data…",
+  "cpu": "CPU",
+  "cpuTemp": "Suhu CPU",
+  "memory": "Memori",
+  "swap": "Swap",
+  "gpu": "GPU",
+  "load": "Beban",
+  "uptime": "Waktu aktif",
+  "usedOf": "%1 / %2",
+  "tooltip.toCompact": "Klik kiri: detail · Klik kanan: tampilan ringkas",
+  "tooltip.toNormal": "Klik kiri: detail · Klik kanan: tampilan normal",
+  "cores": "%1 thread",
+  "core": "Core %1"
+}

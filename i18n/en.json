@@ -1,0 +1,16 @@
+{
+  "title": "System Pulse",
+  "waiting": "Waiting for data…",
+  "cpu": "CPU",
+  "cpuTemp": "CPU temp",
+  "memory": "Memory",
+  "swap": "Swap",
+  "gpu": "GPU",
+  "load": "Load",
+  "uptime": "Uptime",
+  "usedOf": "%1 / %2",
+  "tooltip.toCompact": "Left click: details · Right click: compact view",
+  "tooltip.toNormal": "Left click: details · Right click: normal view",
+  "cores": "%1 threads",
+  "core": "Core %1"
+}
