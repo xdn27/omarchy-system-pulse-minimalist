@@ -105,15 +105,6 @@ Ui.BarWidget {
             width: parent.width
             spacing: Style.space(6)
 
-            Text {
-                textFormat: Text.PlainText
-                text: strings.t("title")
-                color: Commons.Color.popups.text
-                font.family: Style.font.family
-                font.pixelSize: Style.font.subtitle
-                font.bold: true
-            }
-
             Grid {
                 visible: !!root.sample
                 columns: 2
