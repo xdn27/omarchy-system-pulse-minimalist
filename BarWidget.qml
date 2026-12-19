@@ -7,12 +7,12 @@ import qs.Commons as Commons
 
 Ui.BarWidget {
     id: root
-    moduleName: "xdn27.system-pulse"
+    moduleName: "xdn27.system-pulse-minimalist"
 
     property var sample: null
     property bool popupOpen: false
     property bool compact: false
-    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy-system-pulse"
+    readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy-system-pulse-minimalist"
 
     readonly property real memPercent: sample && sample.memTotal > 0 ? 100 * sample.memUsed / sample.memTotal : 0
     readonly property bool hot: !!sample && ((sample.cpuTemp !== null && sample.cpuTemp >= 90) || memPercent >= 90)

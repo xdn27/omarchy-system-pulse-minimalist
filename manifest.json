@@ -1,14 +1,15 @@
 {
   "schemaVersion": 1,
-  "id": "xdn27.system-pulse",
-  "name": "System Pulse",
+  "id": "xdn27.system-pulse-minimalist",
+  "name": "System Pulse Minimalist",
   "version": "1.0.0",
   "author": "xdn27",
+  "license": "MIT",
   "description": "CPU, per-core, memory, GPU and temperature at a glance in the bar",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "BarWidget.qml" },
   "barWidget": {
-    "displayName": "System Pulse",
+    "displayName": "System Pulse Minimalist",
     "description": "CPU, per-core, memory, GPU and temperature at a glance in the bar",
     "category": "System",
     "allowMultiple": false,
