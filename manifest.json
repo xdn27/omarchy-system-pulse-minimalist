@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "xdn27.system-pulse-minimalist",
   "name": "System Pulse Minimalist",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "xdn27",
   "license": "MIT",
   "description": "CPU, per-core, memory, GPU and temperature at a glance in the bar",

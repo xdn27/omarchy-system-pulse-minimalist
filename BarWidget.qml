@@ -11,11 +11,32 @@ Ui.BarWidget {
 
     property var sample: null
     property bool popupOpen: false
-    property bool compact: false
+    // "normal" (icons with values) or "meters" (small fill bars, like a stats icon)
+    property string viewMode: "normal"
+    readonly property bool metersView: viewMode === "meters"
+    property int cpuHotStreak: 0
     readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/omarchy-system-pulse-minimalist"
 
     readonly property real memPercent: sample && sample.memTotal > 0 ? 100 * sample.memUsed / sample.memTotal : 0
     readonly property bool hot: !!sample && ((sample.cpuTemp !== null && sample.cpuTemp >= 90) || memPercent >= 90)
+
+    readonly property color meterColor: bar ? bar.barForeground : Commons.Color.foreground
+    readonly property color urgentColor: bar ? bar.urgent : Commons.Color.urgent
+
+    // CPU spikes constantly, so it must stay at 90% for three samples (6 s) before its meter turns urgent.
+    readonly property var meters: {
+        var s = sample
+        if (!s) return []
+        var list = [
+            { name: "CPU", value: s.cpu, hot: cpuHotStreak >= 3, label: pct(s.cpu) },
+            { name: "RAM", value: memPercent, hot: memPercent >= 90, label: pct(memPercent) }
+        ]
+        if (s.gpu !== null) list.push({ name: "GPU", value: s.gpu, hot: s.gpu >= 90, label: pct(s.gpu) })
+        if (s.cpuTemp !== null) list.push({ name: "Temp", value: s.cpuTemp, hot: s.cpuTemp >= 90, label: deg(s.cpuTemp) })
+        return list
+    }
+
+    onSampleChanged: cpuHotStreak = sample && sample.cpu >= 90 ? cpuHotStreak + 1 : 0
 
     implicitWidth: vertical ? barSize : button.implicitWidth
     implicitHeight: vertical ? button.implicitHeight : barSize
@@ -32,9 +53,11 @@ Ui.BarWidget {
         return (d > 0 ? d + "d " : "") + h + "h " + m + "m"
     }
 
-    function setCompact(value) {
-        compact = value
-        saver.command = ["/bin/sh", "-c", "mkdir -p \"$1\" && printf '%s\\n' \"$2\" > \"$1/mode\"", "sh", stateDir, value ? "compact" : "normal"]
+    function nextMode(mode) { return mode === "meters" ? "normal" : "meters" }
+
+    function setViewMode(value) {
+        viewMode = value
+        saver.command = ["/bin/sh", "-c", "mkdir -p \"$1\" && printf '%s\\n' \"$2\" > \"$1/mode\"", "sh", stateDir, value]
         saver.running = true
     }
 
@@ -43,7 +66,10 @@ Ui.BarWidget {
     FileView {
         path: root.stateDir + "/mode"
         printErrors: false
-        onLoaded: root.compact = text().trim() === "compact"
+        onLoaded: {
+            var mode = text().trim()
+            root.viewMode = mode === "meters" ? "meters" : "normal"
+        }
     }
 
     Process { id: saver }
@@ -72,25 +98,62 @@ Ui.BarWidget {
         anchors.fill: parent
         bar: root.bar
         pressable: true
-        active: root.hot
+        active: root.hot && !root.metersView
+        labelVisible: !root.metersView
+        hasVisualContent: true
+        fixedWidth: root.metersView && !root.vertical ? meterGrid.implicitWidth + Style.space(16) : -1
+        fixedHeight: root.metersView && root.vertical ? meterGrid.implicitHeight + Style.space(16) : -1
         text: {
             var s = root.sample
             var sep = root.vertical ? "\n" : "  "
             if (!s) return "󰻠 —"
-            var parts = ["󰻠 " + root.pct(s.cpu)]
-            if (!root.compact) {
-                parts.push("󰍛 " + root.pct(root.memPercent))
-                if (s.gpu !== null) parts.push("󰢮 " + root.pct(s.gpu))
-                if (s.cpuTemp !== null) parts.push("󰔏 " + Commons.I18n.formatNumber(Math.round(s.cpuTemp)) + "°")
-            }
+            var parts = ["󰻠 " + root.pct(s.cpu), "󰍛 " + root.pct(root.memPercent)]
+            if (s.gpu !== null) parts.push("󰢮 " + root.pct(s.gpu))
+            if (s.cpuTemp !== null) parts.push("󰔏 " + Commons.I18n.formatNumber(Math.round(s.cpuTemp)) + "°")
             return parts.join(sep)
         }
-        tooltipText: root.popupOpen ? "" : (root.compact ? strings.t("tooltip.toNormal") : strings.t("tooltip.toCompact"))
+        // Meters have no numbers of their own, so their values show on hover; the normal view needs no tooltip.
+        tooltipText: root.popupOpen || !root.metersView ? "" : root.meters.map(m => m.name + " " + m.label).join("  ·  ")
         onPressed: mouseButton => {
-            if (mouseButton === Qt.RightButton) root.setCompact(!root.compact)
+            if (mouseButton === Qt.RightButton) root.setViewMode(root.nextMode(root.viewMode))
             else if (mouseButton === Qt.LeftButton) root.popupOpen = !root.popupOpen
         }
     }
+    // Meters view: one dim track per stat, filled from the bottom (from the left on a vertical bar).
+    Grid {
+        id: meterGrid
+        visible: root.metersView
+        anchors.centerIn: parent
+        scale: button.pressScale
+        columns: root.vertical ? 1 : Math.max(1, root.meters.length)
+        spacing: Style.space(3)
+
+        Repeater {
+            model: root.meters.length > 0 ? root.meters : [{ name: "", value: 0, hot: false }]
+
+            Rectangle {
+                id: track
+                required property var modelData
+                readonly property color tint: modelData.hot ? root.urgentColor : root.meterColor
+                readonly property real fraction: Math.max(0, Math.min(1, modelData.value / 100))
+
+                width: root.vertical ? Style.space(12) : Style.space(4)
+                height: root.vertical ? Style.space(4) : Style.space(12)
+                radius: 1
+                color: Qt.rgba(tint.r, tint.g, tint.b, 0.25)
+
+                Rectangle {
+                    x: 0
+                    y: root.vertical ? 0 : parent.height - height
+                    width: root.vertical ? Math.max(1, Math.round(parent.width * track.fraction)) : parent.width
+                    height: root.vertical ? parent.height : Math.max(1, Math.round(parent.height * track.fraction))
+                    radius: 1
+                    color: track.tint
+                }
+            }
+        }
+    }
+
     Ui.PopupCard {
         id: popup
         anchorItem: root

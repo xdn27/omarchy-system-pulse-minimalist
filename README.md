@@ -17,7 +17,9 @@ A minimalist Omarchy bar widget that shows CPU, memory, GPU and CPU temperature 
 ## Clicks
 
 - **Left click** opens a details card: total CPU and thread count, **usage and frequency per core**, CPU temperature, memory, swap, GPU usage and temperature, load average and uptime.
-- **Right click** switches between the normal view and a **compact view** that shows CPU usage only. The choice is remembered in `~/.local/state/omarchy-system-pulse-minimalist/mode`.
+- **Right click** switches between two views, remembered in `~/.local/state/omarchy-system-pulse-minimalist/mode`:
+  - **normal**: icons with CPU, memory, GPU and temperature values;
+  - **meters**: a stats icon of small bars (CPU, RAM, GPU, temperature) that fill with the current value, each turning the urgent color on its own (CPU after 6 s at 90%, RAM/GPU at 90%, temperature at 90 °C). Hover for the exact numbers.
 
 No settings, no network requests, no extra packages: a small Python 3 standard-library script reads `/proc` and `/sys`.
 
